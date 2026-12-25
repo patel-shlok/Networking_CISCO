@@ -1,0 +1,62 @@
+Cisco_Lab 1: Basic Switched LAN Configuration and Verification using Cisco Packet Tracer
+1. Aim
+To build a two-host local area network with a Cisco 2960 switch, apply basic configuration and verify its operation.
+2. Objectives
+•	Assign IPv4 addresses to end devices.
+•	Navigate the Cisco IOS command modes and set a hostname.
+•	Interpret the MAC address table and interface status.
+3. Requirements
+Cisco Packet Tracer, one 2960 switch, two PCs and two copper straight-through cables.
+4. Theory
+A switch operates at Layer 2 of the OSI model. It learns the source MAC address of each incoming frame and records the port on which it arrived. Frames for a known address are sent only to that port; broadcasts and frames for unknown addresses are flooded to the other ports in the same VLAN. Hosts in the same IP subnet can communicate through the switch without a router.
+5. Network topology
+ 
+Figure 1: Logical topology
+Device	IP address	Subnet mask	Switch port
+PC0	192.168.1.10	255.255.255.0	Fa0/1
+PC1	192.168.1.20	255.255.255.0	Fa0/2
+
+6. Procedure
+1.	Place the switch and both PCs in the workspace.
+2.	Cable PC0 to Fa0/1 and PC1 to Fa0/2.
+3.	Configure each PC under Desktop, then IP Configuration, add IP as shown in table.
+4.	From PC0, ping 192.168.1.20.
+5.	Open the switch CLI and enter the commands below.
+enable
+configure terminal
+hostname SW1
+end
+show mac address-table
+show ip interface brief
+7. Command description
+Command	Purpose
+Enable	Enter privileged EXEC mode
+configure terminal	Enter global configuration mode
+hostname SW1	Name the switch
+End	Return to privileged EXEC mode
+show mac address-table	Display learned MAC addresses and ports
+show ip interface brief	Summarise interface addresses and status
+8. Output and observations
+ 
+Figure 2: Switch CLI output from Packet Tracer (first eight interfaces shown)
+VLAN	MAC address	Type	Port
+1	0001.63ac.c808	Dynamic	Fa0/2
+1	0007.ecc6.4101	Dynamic	Fa0/1
+•	Both MAC addresses were learned dynamically in VLAN 1.
+•	Fa0/1 and Fa0/2 are up/up. The other interfaces shown are down/down.
+•	No IP address is assigned to the Layer 2 ports, which is expected.
+9. Result
+The switch learned one MAC address on each connected port, and both links are operational.
+10. Practical application
+In an office, the same commands help an engineer diagnose a user who has lost network access: check the port status, confirm that the switch sees the device, then test with ping.
+11. Conclusion
+A basic switched LAN was configured and examined. The output shows how a switch maps MAC addresses to ports and reports link state.
+12. QA
+•	Why does a switch need a MAC address table?
+It records which MAC address is reachable through which port, so the switch can send a frame only to the port where the destination is, instead of to every port. It learns entries from the source MAC of incoming frames. If the destination is unknown, it floods the frame to all other ports in the same VLAN. This reduces unnecessary traffic and collisions, and limits who sees the data.
+•	What is the difference between user and privileged EXEC mode?
+User EXEC mode (Switch>) allows only limited commands, such as ping and some show commands. Privileged EXEC mode (Switch#), entered with enable, gives access to all show commands, debug, copy and reload, and is the gateway to global configuration mode (configure terminal). It can be protected with enable secret.
+•	Why can hosts in different subnets not communicate here?
+I'm assuming your lab uses only a Layer 2 switch with no router. A switch forwards frames by MAC address and doesn't route between IP networks. A host that sees the destination is in another subnet sends the packet to its default gateway, and here there is no device to act as one. You would need a router or a Layer 3 switch, with each host's gateway set to the router's address in its own subnet.
+•	Which command saves the running configuration?
+copy running-config startup-config, entered in privileged EXEC mode. It copies the configuration from RAM to NVRAM so it survives a reboot. The older write memory (or wr) does the same on most Cisco IOS devices.
